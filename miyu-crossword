@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORDCROSS — The Art of Words</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --cream:#f7f3ed;
+  --paper:#fffefa;
+  --ink:#302d37;
+  --purple:#8874a9;
+  --lavender:#eee8f4;
+  --line:#e9e1da;
+  --green:#dce9df;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;color:var(--ink);
+ font-family:'DM Sans',sans-serif;
+ background:
+ radial-gradient(ellipse at 5% 15%,#eee6f0,transparent 35%),
+ radial-gradient(ellipse at 95% 70%,#e9eee5,transparent 35%),
+ var(--cream);
+}
+button{font-family:inherit}
+nav{
+ height:75px;padding:0 8%;
+ display:flex;align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid var(--line);
+}
+.brand{
+ font:700 25px 'Playfair Display',serif;
+ letter-spacing:-1px;
+}
+.brand span{color:var(--purple)}
+.navright{display:flex;gap:20px;align-items:center;font-size:11px}
+.score{background:white;padding:11px 17px;border-radius:30px}
+main{max-width:1050px;padding:0 22px;margin:auto}
+.hero{text-align:center;padding:75px 10px 60px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--purple);font-weight:700}
+.hero h1{
+ font:500 clamp(45px,8vw,78px) 'Playfair Display',serif;
+ letter-spacing:-3px;margin:15px 0 10px;
+}
+.hero h1 i{color:var(--purple)}
+.hero p{color:#918b91;font-size:14px}
+.hero small{display:block;margin-top:30px;color:#ad9ab4;letter-spacing:3px}
+.section-heading{
+ display:flex;justify-content:space-between;
+ font-size:10px;letter-spacing:1.5px;
+ color:#918995;margin-bottom:18px;
+}
+.difficulties{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:45px}
+.difficulty{
+ text-align:left;padding:20px 15px;
+ border:1px solid var(--line);border-radius:15px;
+ background:var(--paper);cursor:pointer;color:var(--ink);
+ transition:.2s;
+}
+.difficulty.active{border:2px solid var(--purple);background:#f3eef8}
+.difficulty:hover{transform:translateY(-3px)}
+.difficulty .emoji{display:block;font-size:25px;margin-bottom:10px}
+.difficulty strong{display:block;font-size:13px}
+.difficulty small{display:block;color:#999;margin-top:5px;font-size:10px}
+.levels{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:45px}
+.level{
+ width:50px;height:50px;border-radius:12px;
+ border:1px solid var(--line);background:white;
+ color:var(--purple);font-weight:700;cursor:pointer;
+}
+.level.active{background:var(--purple);color:white}
+.level.done{background:var(--green);color:#50765d}
+.level:disabled{opacity:.35;cursor:not-allowed}
+.game{
+ background:var(--paper);border:1px solid var(--line);
+ border-radius:23px;padding:32px;
+ box-shadow:0 18px 50px #4e40510b;
+}
+.gamehead{
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid var(--line);
+ padding-bottom:22px;
+}
+.gamehead h2{font:500 32px 'Playfair Display',serif;margin:9px 0 4px}
+.gamehead p{font-size:12px;color:#999;margin:0}
+.timer{background:var(--lavender);padding:12px 17px;border-radius:12px;text-align:center}
+.timer small{display:block;font-size:9px;letter-spacing:2px;color:#9585a7}
+.timer strong{display:block;margin-top:5px;font-size:18px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:35px;padding:30px 0}
+.boardlabel,.cluelabel{font-size:10px;letter-spacing:2px;color:#999;margin-bottom:18px;font-weight:700}
+#grid{display:grid;gap:4px;width:100%;max-width:400px;margin:auto}
+.cell{aspect-ratio:1;background:#eee8f3;position:relative;border-radius:4px;min-width:0}
+.cell.black{background:#ddd8df;opacity:.4}
+.cell input{
+ width:100%;height:100%;border:0;outline:none;
+ background:transparent;text-align:center;
+ text-transform:uppercase;font-weight:700;
+ font-size:clamp(12px,2.5vw,20px);
+ color:#493d58;border-radius:4px;
+}
+.cell input:focus{background:#d9cce9}
+.cell .num{position:absolute;top:2px;left:3px;font-size:8px;pointer-events:none}
+.cluegroup{margin-bottom:25px}
+.cluegroup h3{font:500 19px 'Playfair Display',serif;border-bottom:1px solid var(--line);padding-bottom:10px}
+.cluegroup h3 span{color:var(--purple)}
+.clue{
+ display:flex;gap:10px;padding:9px 7px;
+ font-size:12px;line-height:1.6;
+ color:#625d65;border-radius:8px;cursor:pointer;
+}
+.clue:hover,.clue.active{background:var(--lavender)}
+.clue b{color:var(--purple)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;border-top:1px solid var(--line);padding-top:22px}
+.btn{
+ padding:13px 16px;border:1px solid var(--line);
+ border-radius:10px;background:white;color:#6f6574;
+ font-size:11px;font-weight:600;cursor:pointer;
+}
+.btn:hover{background:var(--lavender)}
+.primary{background:var(--purple);color:white;border-color:var(--purple)}
+.primary:hover{background:#715d93;color:white}
+#message{min-height:30px;text-align:center;margin:18px 0 0;font-size:13px;font-weight:600;color:#64866d}
+#next{
+ display:block;margin:0 auto;background:var(--green);
+ color:#41694d;border:0;padding:15px 25px;
+ border-radius:10px;font-weight:700;cursor:pointer;
+}
+.quote{text-align:center;padding:70px 10px}
+.quote p{font:italic 21px 'Playfair Display',serif;color:#716979}
+.quote small{font-size:9px;letter-spacing:2px;color:#aaa}
+footer{text-align:center;border-top:1px solid var(--line);padding:35px 10px}
+footer p{font-size:12px;color:#999}
+footer small{font-size:9px;letter-spacing:2px;color:#aaa}
+@media(max-width:650px){
+ nav{padding:0 5%}
+ main{padding:0 13px}
+ .hero{padding:55px 5px 40px}
+ .difficulties{gap:7px}
+ .difficulty{padding:13px 8px}
+ .difficulty strong{font-size:10px}
+ .difficulty small{font-size:9px}
+ .game{padding:18px 12px}
+ .layout{grid-template-columns:1fr;gap:25px}
+ .actions{justify-content:center}
+ .btn{padding:12px}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+<nav>
+ <div class="brand">WORD<span>CROSS.</span></div>
+ <div class="navright">
+  <span>✦ DAILY PUZZLE CLUB</span>
+  <span class="score">⭐ <b id="score">0</b></span>
+ </div>
+</nav>
+
+<main>
+<section class="hero">
+ <div class="eyebrow">A LITTLE ESCAPE FOR YOUR MIND</div>
+ <h1>Find your <i>words.</i></h1>
+ <p>Slow down, think deeply, and let the letters fall into place.</p>
+ <small>✿ &nbsp; WORDS ARE WONDERFUL &nbsp; ✿</small>
+</section>
+
+<section>
+ <div class="section-heading">
+  <span>01 / YOUR JOURNEY</span>
+  <span>CHOOSE YOUR CHALLENGE</span>
+ </div>
+ <div class="difficulties">
+  <button class="difficulty active" data-tier="0">
+   <span class="emoji">🌷</span><strong>The Beginner</strong>
+   <small>Easy · 5 levels</small>
+  </button>
+  <button class="difficulty" data-tier="1">
+   <span class="emoji">☁️</span><strong>The Thinker</strong>
+   <small>Medium · 5 levels</small>
+  </button>
+  <button class="difficulty" data-tier="2">
+   <span class="emoji">🌙</span><strong>The Wordsmith</strong>
+   <small>Hard · 5 levels</small>
+  </button>
+ </div>
+</section>
+
+<section>
+ <div class="section-heading">
+  <span>02 / SELECT A LEVEL</span>
+  <span id="progress">0 / 5 COMPLETED</span>
+ </div>
+ <div class="levels" id="levels"></div>
+</section>
+
+<section class="game">
+ <div class="gamehead">
+  <div>
+   <div class="eyebrow" id="edition">BEGINNER EDITION</div>
+   <h2 id="title">Level 01</h2>
+   <p id="subtitle">A fresh little challenge awaits.</p>
+  </div>
+  <div class="timer">
+   <small>TIME</small>
+   <strong id="timer">00:00</strong>
+  </div>
+ </div>
+
+ <div class="layout">
+  <div>
+   <div class="boardlabel">YOUR CROSSWORD</div>
+   <div id="grid"></div>
+   <p style="text-align:center;color:#aaa;font-size:10px">Select a square and start typing ✦</p>
+  </div>
+  <div>
+   <div class="cluelabel">THE CLUES</div>
+   <div class="cluegroup">
+    <h3>Across <span>→</span></h3>
+    <div id="across"></div>
+   </div>
+   <div class="cluegroup">
+    <h3>Down <span>↓</span></h3>
+    <div id="down"></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="actions">
+  <button class="btn primary" id="check">Check answers ↗</button>
+  <button class="btn" id="hint">✧ Get a hint</button>
+  <button class="btn" id="reveal">Reveal answers</button>
+  <button class="btn" id="reset">↻ Restart</button>
+ </div>
+ <div id="message"></div>
+ <button id="next" hidden>NEXT LEVEL →</button>
+</section>
+
+<section class="quote">
+ <span>✧</span>
+ <p>"Words are, of course, the most powerful drug used by mankind."</p>
+ <small>— RUDYARD KIPLING</small>
+</section>
+</main>
+
+<footer>
+ <div class="brand">WORD<span>CROSS.</span></div>
+ <p>Made for curious minds and quiet moments.</p>
+ <small>© 2026 WORDCROSS · THE ART OF WORDS</small>
+</footer>
+
+<script>
+const data = [
+[
+[
+["CAT","A furry pet that loves to purr."],
+["SUN","The bright star that lights our day."],
+["MOON","Earth's natural night-time companion."],
+["BOOK","Something you read, filled with pages."],
+["BEE","A tiny insect that makes honey."]
+],
+[
+["APPLE","A crunchy fruit, often red or green."],
+["CHAIR","Furniture you sit on."],
+["BREAD","A baked food made from flour."],
+["WATER","The drink essential for life."],
+["SMILE","A happy expression on your face."]
+],
+[
+["OCEAN","A huge body of salt water."],
+["TIGER","A wild cat with beautiful stripes."],
+["CLOUD","A fluffy shape floating in the sky."],
+["GRAPE","A small juicy fruit that grows in bunches."],
+["HEART","The organ that pumps blood."]
+],
+[
+["FLOWER","A colourful bloom found in gardens."],
+["GARDEN","A place where plants and flowers grow."],
+["PENCIL","A writing tool with an erasable mark."],
+["WINTER","The coldest season of the year."],
+["ORANGE","A citrus fruit and a bright colour."]
+],
+[
+["RAINBOW","A colourful arc after the rain."],
+["BUTTER","A creamy spread made from milk."],
+["MONKEY","A playful animal that climbs trees."],
+["PLANET","A celestial body orbiting a star."],
+["KITTEN","A very young cat."]
+]
+],
+[
+[
+["ANCIENT","Something belonging to a very old time."],
+["JOURNEY","A trip from one place to another."],
+["MYSTERY","Something difficult to explain."],
+["CRYSTAL","A naturally formed solid with a regular structure."],
+["FOREST","A large area filled with trees."]
+],
+[
+["COMPASS","An instrument that shows direction."],
+["ORCHARD","A garden where fruit trees grow."],
+["GLACIER","A huge slowly moving mass of ice."],
+["MELODY","A pleasing sequence of musical notes."],
+["BRONZE","A metal alloy made mainly of copper and tin."]
+],
+[
+["HORIZON","The apparent line where sky meets land."],
+["TREASURE","Something valuable that is hidden or lost."],
+["FREEDOM","The ability to act without restriction."],
+["SILENCE","The absence of sound."],
+["VOLCANO","A mountain that can erupt with lava."]
+],
+[
+["CULTURE","The traditions and customs of a society."],
+["ECLIPSE","An event where one celestial body blocks another."],
+["CHAPTER","A main division of a book."],
+["BALANCE","A state of stability or equal proportions."],
+["MIRACLE","An extraordinary or amazing event."]
+],
+[
+["WHISPER","To speak in a very quiet voice."],
+["PARADISE","A place of perfect happiness."],
+["FANTASY","An imaginative story beyond reality."],
+["DISCOVER","To find something previously unknown."],
+["HARMONY","A pleasing combination of different elements."]
+]
+],
+[
+[
+["SERENITY","A state of complete calmness."],
+["ENIGMA","A mysterious or puzzling situation."],
+["OBSCURE","Something difficult to understand."],
+["ELEGANT","Graceful and stylish in appearance."],
+["INTRIGUE","A feeling of curiosity or fascination."]
+],
+[
+["LABYRINTH","A complicated network of passages."],
+["ASTRONOMY","The scientific study of celestial objects."],
+["PERSEVERE","To continue despite difficulties."],
+["SPECTRUM","A range of different colours or values."],
+["MONUMENT","A structure built to remember something."]
+],
+[
+["MAGNIFICENT","Extremely beautiful or impressive."],
+["PHILOSOPHY","The study of fundamental questions about existence."],
+["ATMOSPHERE","The layer of gases surrounding a planet."],
+["ILLUSION","Something that appears different from reality."],
+["ADVENTURE","An exciting or unusual experience."]
+],
+[
+["PERCEPTION","The way something is understood or interpreted."],
+["ELOQUENCE","Fluent and persuasive speaking or writing."],
+["INNOVATION","The introduction of a new idea or method."],
+["MEDITATION","The practice of focused mental reflection."],
+["RESILIENT","Able to recover quickly from difficulty."]
+],
+[
+["IMAGINATION","The ability to create ideas in your mind."],
+["ARCHITECTURE","The art and design of buildings."],
+["EXQUISITE","Extremely beautiful and delicate."],
+["KNOWLEDGE","Information and understanding gained through learning."],
+["PERSISTENCE","Continuing firmly despite challenges."]
+]
+]
+];
+
+let tier=0,level=0,board=[],entries=[],seconds=0,timer;
+let progress={};
+try{progress=JSON.parse(localStorage.getItem("wcProgress"))||{}}catch{}
+
+const $=id=>document.getElementById(id);
+const names=["BEGINNER EDITION","THINKER EDITION","WORDSMITH EDITION"];
+
+function solved(t,l){return !!progress[t+"-"+l]}
+function save(){localStorage.setItem("wcProgress",JSON.stringify(progress))}
+
+function renderLevels(){
+ $("levels").innerHTML="";
+ let count=0;
+ for(let i=0;i<5;i++){
+  if(solved(tier,i))count++;
+  let b=document.createElement("button");
+  b.className="level";
+  b.textContent=solved(tier,i)?"✓":String(i+1).padStart(2,"0");
+  if(i===level)b.classList.add("active");
+  if(solved(tier,i))b.classList.add("done");
+  b.disabled=i>0&&!solved(tier,i-1);
+  b.onclick=()=>{level=i;renderLevels();load()};
+  $("levels").appendChild(b);
+ }
+ $("progress").textContent=count+" / 5 COMPLETED";
+ $("score").textContent=Object.keys(progress).length*100;
+}
+
+document.querySelectorAll(".difficulty").forEach(b=>{
+ b.onclick=()=>{
+  tier=Number(b.dataset.tier);level=0;
+  document.querySelectorAll(".difficulty").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");renderLevels();load();
+ };
+});
+
+// Generate a compact crossword with intersecting words.
+function generate(words){
+ const size=30;
+ const cells=Array.from({length:size},()=>Array(size).fill(null));
+ const result=[];
+
+ words.forEach(([answer,clue],idx)=>{
+  let best=null;
+  if(idx===0)best={r:14,c:Math.floor((size-answer.length)/2),dir:0};
+  else{
+   for(const old of result){
+    for(let a=0;a<answer.length&&!best;a++){
+     for(let b=0;b<old.answer.length&&!best;b++){
+      if(answer[a]!==old.answer[b])continue;
+      let dir=1-old.dir;
+      let r=old.r+(old.dir===1?b:0);
+      let c=old.c+(old.dir===0?b:0);
+      let nr=r-(dir===1?a:0);
+      let nc=c-(dir===0?a:0);
+      if(nr<0||nc<0||nr+ (dir===1?answer.length-1:0)>=size||nc+(dir===0?answer.length-1:0)>=size)continue;
+      let valid=true;
+      for(let k=0;k<answer.length;k++){
+       let rr=nr+(dir===1?k:0),cc=nc+(dir===0?k:0);
+       if(cells[rr][cc]&&cells[rr][cc].letter!==answer[k])valid=false;
+      }
+      if(valid)best={r:nr,c:nc,dir};
+     }
+    }
+    if(best)break;
+   }
+  }
+  if(!best){
+   for(let r=0;r<size&&!best;r++){
+    for(let c=0;c+answer.length<=size;c++){
+     if(answer.split("").every((x,k)=>!cells[r][c+k])){
+      best={r,c,dir:0};break;
+     }
+    }
+   }
+  }
+  if(!best)return;
+  let entry={answer,clue,...best,number:result.length+1};
+  result.push(entry);
+  for(let k=0;k<answer.length;k++){
+   let r=entry.r+(entry.dir===1?k:0);
+   let c=entry.c+(entry.dir===0?k:0);
+   if(!cells[r][c])cells[r][c]={letter:answer[k],value:""};
+  }
+ });
+ return {cells,entries:result};
+}
+
+function load(){
+ clearInterval(timer);
+ seconds=0;
+ $("timer").textContent="00:00";
+ $("edition").textContent=names[tier];
+ $("title").textContent="Level "+String(level+1).padStart(2,"0");
+ $("subtitle").textContent=[
+ "Let's begin with something lovely.",
+ "Time to put your thinking cap on.",
+ "Only the sharpest minds make it here."
+ ][tier];
+ $("message").textContent="";
+ $("next").hidden=true;
+ const result=generate(data[tier][level]);
+ board=result.cells;entries=result.entries;
+ draw();clues();startTimer();
+}
+
+function startTimer(){
+ timer=setInterval(()=>{
+  seconds++;
+  $("timer").textContent=
+  String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+  String(seconds%60).padStart(2,"0");
+ },1000);
+}
+
+function draw(){
+ const grid=$("grid");grid.innerHTML="";
+ const cells=entries.flatMap(p=>p.answer.split("").map((_,k)=>({
+ r:p.r+(p.dir===1?k:0),c:p.c+(p.dir===0?k:0)
+ })));
+ const minR=Math.min(...cells.map(x=>x.r));
+ const maxR=Math.max(...cells.map(x=>x.r));
+ const minC=Math.min(...cells.map(x=>x.c));
+ const maxC=Math.max(...cells.map(x=>x.c));
+ grid.style.gridTemplateColumns=`repeat(${maxC-minC+1},minmax(0,1fr))`;
+ const nums={};
+ entries.forEach(p=>nums[p.r+","+p.c]=p.number);
+ for(let r=minR;r<=maxR;r++){
+  for(let c=minC;c<=maxC;c++){
+   const cell=document.createElement("div");
+   const d=board[r][c];
+   cell.className="cell"+(d?"":" black");
+   if(d){
+    if(nums[r+","+c]){
+     let n=document.createElement("span");n.className="num";n.textContent=nums[r+","+c];cell.appendChild(n);
+    }
+    let input=document.createElement("input");
+    input.maxLength=1;input.autocomplete="off";
+    input.dataset.r=r;input.dataset.c=c;input.value=d.value;
+    input.addEventListener("input",()=>{
+     input.value=input.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,1);
+     d.value=input.value;
+     input.classList.remove("correct","wrong");
+     if(input.value){
+      let all=[...grid.querySelectorAll("input")];
+      all[all.indexOf(input)+1]?.focus();
+     }
+    });
+    input.addEventListener("keydown",e=>{
+     let all=[...grid.querySelectorAll("input")],i=all.indexOf(input);
+     if(e.key==="Backspace"&&!input.value)all[i-1]?.focus();
+     if(e.key==="ArrowRight"){e.preventDefault();all[i+1]?.focus()}
+     if(e.key==="ArrowLeft"){e.preventDefault();all[i-1]?.focus()}
+    });
+    cell.appendChild(input);
+   }
+   grid.appendChild(cell);
+  }
+ }
+}
+
+function clues(){
+ $("across").innerHTML="";$("down").innerHTML="";
+ entries.forEach(p=>{
+  let el=document.createElement("div");el.className="clue";
+  el.innerHTML=`<b>${p.number}.</b><span>${p.clue}</span>`;
+  el.onclick=()=>{
+   let input=$("grid").querySelector(`[data-r="${p.r}"][data-c="${p.c}"]`);
+   input?.focus();
+   document.querySelectorAll(".clue").forEach(x=>x.classList.remove("active"));
+   el.classList.add("active");
+  };
+  $(p.dir===0?"across":"down").appendChild(el);
+ });
+}
+
+function check(){
+ let correct=true;
+ entries.forEach(p=>{
+  for(let k=0;k<p.answer.length;k++){
+   let r=p.r+(p.dir===1?k:0),c=p.c+(p.dir===0?k:0);
+   if(board[r][c].value!==board[r][c].letter)correct=false;
+  }
+ });
+ if(correct)finish();
+ else{
+  $("message").textContent="Not quite! Keep looking for those letters. ✧";
+  $("message").style.color="#b87979";
+ }
+}
+
+function finish(){
+ clearInterval(timer);
+ progress[tier+"-"+level]=true;save();renderLevels();
+ $("message").textContent="✦ BEAUTIFUL WORK! PUZZLE COMPLETED ✦";
+ $("message").style.color="#64866d";
+ $("grid").querySelectorAll("input").forEach(x=>x.classList.add("correct"));
+ if(level<4||tier<2)$("next").hidden=false;
+ else $("message").textContent="🏆 YOU HAVE COMPLETED WORDCROSS!";
+}
+
+function hint(){
+ let found=null;
+ for(const p of entries){
+  for(let k=0;k<p.answer.length;k++){
+   let r=p.r+(p.dir===1?k:0),c=p.c+(p.dir===0?k:0);
+   if(!board[r][c].value){found={r,c};break}
+  }
+  if(found)break;
+ }
+ if(!found){$("message").textContent="No empty squares left!";return}
+ const d=board[found.r][found.c];
+ d.value=d.letter;
+ let input=$("grid").querySelector(`[data-r="${found.r}"][data-c="${found.c}"]`);
+ if(input){input.value=d.letter;input.classList.add("correct")}
+ $("message").textContent="✧ One letter revealed!";
+}
+
+function reveal(){
+ entries.forEach(p=>{
+  for(let k=0;k<p.answer.length;k++){
+   let r=p.r+(p.dir===1?k:0),c=p.c+(p.dir===0?k:0);
+   board[r][c].value=board[r][c].letter;
+  }
+ });
+ draw();
+ $("message").textContent="All answers revealed. Press check answers!";
+}
+
+$("check").onclick=check;
+$("hint").onclick=hint;
+$("reveal").onclick=reveal;
+$("reset").onclick=load;
+$("next").onclick=()=>{
+ if(level<4)level++;
+ else if(tier<2){
+  tier++;level=0;
+  document.querySelectorAll(".difficulty").forEach(b=>{
+   b.classList.toggle("active",Number(b.dataset.tier)===tier);
+  });
+ }else return;
+ renderLevels();load();
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+renderLevels();
+load();
+</script>
+</body>
+</html>
